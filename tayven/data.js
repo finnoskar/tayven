@@ -7,7 +7,10 @@ export async function connectDB() {
     try {
         console.log("Attempting to connect to DB");
         await mongoose.connect(DB_URI);
+
         console.log("Connected to Database")
+
+        return mongoose.connection;
     }
     catch (error) {
         console.error(error);

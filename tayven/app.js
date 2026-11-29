@@ -15,12 +15,13 @@ const PORT = process.env.PORT;
 const DB_URI = process.env.DB_URI;
 
 app.set("view engine", "ejs");
+console.log("remove something");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }))
 app.use(express.static('public'));
 app.use(session({
-    secret: process.env.SESSION_SECRET || "1234567890f385dbe378twlgrfy",
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     cookie: {
@@ -29,13 +30,38 @@ app.use(session({
     }
 }));
 
-export const db = connectDB();
+export const db = await connectDB();
+(async function debug_connection() {
+    const collections = await mongoose.connection.db
+        .listCollections()
+        .toArray();
 
+    console.log("COLLECTIONS:", collections.map(c => c.name));
+
+    const rawData = await mongoose.connection.db
+        .collection("tayveninfo")
+        .find({})
+        .toArray();
+
+    console.log("RAW DATA:", rawData);
+
+    console.log("MODEL COLLECTION:", Info.collection.name);
+
+    console.log(
+        "MONGOOSE COUNT:",
+        await Info.countDocuments()
+    );
+
+    console.log(
+        "MONGOOSE DATA:",
+        await Info.find().lean()
+    );
+})()
 export const products = await ProductModel.find();
 
 export const quotes = await QuoteModel.find();
 
-export const [{_id, ...tayvenInfo}] = await Info.find().lean();
+export const tayvenInfo = await Info.findOne().lean();
 
 app.get("/", async (req, res) => {
     res.render("index", {
